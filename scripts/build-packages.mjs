@@ -125,8 +125,8 @@ const chromiumZip = path.join(DIST, `ztu-cabinet-chromium-v${VERSION}.zip`);
 createZip(chromiumDir, chromiumZip);
 
 // 2. Firefox (Firefox Desktop, Zen, Floorp, LibreWolf, Waterfox, Firefox Android)
-const FIREFOX_ID = 'ztu-cabinet-ui@mallar2d.dev';
-const REPO_SLUG = 'mallardask-ops/The-Amazing-Digital-University';
+const FIREFOX_ID = 'ztu-cabinet-studio@sashaustro.dev';
+const REPO_SLUG = 'sashaustro/The-Amazing-Digital-University';
 const firefoxDir = path.join(DIST, 'firefox');
 copyExtensionTree(firefoxDir, (m) => {
   m.background = { scripts: ['scripts/background.js'] };
@@ -169,9 +169,10 @@ const safariZip = path.join(DIST, `ztu-cabinet-safari-v${VERSION}.zip`);
 createZip(safariDir, safariZip);
 
 // 4. Universal Userscript (.user.js) for Safari (Userscripts / Stay), Tampermonkey, Violentmonkey, Orion
-const cssBundle = ['tokens.css', 'shell.css', 'pages.css']
+const cssBundle = ['tokens.css', 'shell.css', 'pages.css', 'studio.css']
   .map((f) => fs.readFileSync(path.join(SRC, 'styles', f), 'utf8'))
   .join('\n\n');
+const themesJs = fs.readFileSync(path.join(SRC, 'scripts', 'themes.js'), 'utf8');
 const themeBootJs = fs.readFileSync(path.join(SRC, 'scripts', 'theme-boot.js'), 'utf8');
 const fontsJs = fs.readFileSync(path.join(SRC, 'scripts', 'fonts.js'), 'utf8');
 // Userscripts cannot ship files: embed the Montserrat subsets Ukrainian UI text needs
@@ -183,15 +184,18 @@ const fontUrls = Object.fromEntries(['cyrillic', 'cyrillic-ext', 'latin'].map((s
 const iconsJs = fs.readFileSync(path.join(SRC, 'scripts', 'icons.js'), 'utf8');
 const enhanceJs = fs.readFileSync(path.join(SRC, 'scripts', 'enhance.js'), 'utf8');
 const navJs = fs.readFileSync(path.join(SRC, 'scripts', 'nav.js'), 'utf8');
+const studioJs = fs.readFileSync(path.join(SRC, 'scripts', 'studio.js'), 'utf8');
 
 const userscript = `// ==UserScript==
-// @name         Кабінет Політехніки
-// @namespace    https://t.me/mallar2d
+// @name         Кабінет Політехніки (Studio Fork)
+// @namespace    https://t.me/sashaustro
 // @version      ${VERSION}
-// @description  Єдиний інтерфейс для кабінету здобувача Житомирської політехніки (cabinet.ztu.edu.ua) за офіційним брендбуком. Автор: Шевчук Едуард Леонідович (@mallar2d). Не збирає і не відправляє жодних даних.
-// @author       Шевчук Едуард Леонідович (@mallar2d)
+// @description  Неофіційна експериментальна модифікація (@sashaustro) поверх оригінального розширення «Кабінет Політехніки» від Шевчука Едуарда Леонідовича (@mallar2d). Додає Студію тем (40 пресетів, FX, шпалери), інструменти студента та підтримку КАІ/НАУ. Не збирає і не відправляє жодних даних.
+// @author       Шевчук Едуард Леонідович (@mallar2d); модифікація: @sashaustro
 // @match        https://cabinet.ztu.edu.ua/*
 // @match        https://newcabinet.ztu.edu.ua/*
+// @match        https://cabinet.kai.edu.ua/*
+// @match        https://cabinet.nau.edu.ua/*
 // @updateURL    https://github.com/${REPO_SLUG}/releases/latest/download/ztu-cabinet.user.js
 // @downloadURL  https://github.com/${REPO_SLUG}/releases/latest/download/ztu-cabinet.user.js
 // @run-at       document-start
@@ -217,6 +221,7 @@ const userscript = `// ==UserScript==
   window.__ZTU_FONT_URLS__ = ${JSON.stringify(fontUrls)};
 ${fontsJs}
 
+${themesJs}
 ${themeBootJs}
 
 ${iconsJs}
@@ -225,6 +230,7 @@ ${enhanceJs}
   const runEnd = () => {
     injectStyles();
 ${navJs}
+${studioJs}
   };
 
   if (document.readyState === 'loading') {

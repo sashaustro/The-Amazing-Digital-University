@@ -10,6 +10,41 @@
     <rect x="22" y="103" width="84" height="6" rx="2" fill="#FFFFFF" fill-opacity="0.95"/>
   </svg>`;
 
+  // Neutral typographic SVG monograms for KAI and NAU
+  const makeMonogram = (letters, bg) => `<svg class="ztu-crest-svg" width="30" height="30" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+    <rect width="128" height="128" rx="22" fill="${bg}"/>
+    <rect x="6" y="6" width="116" height="116" rx="17" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="4"/>
+    <text x="64" y="76" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, system-ui, sans-serif" font-size="40" font-weight="800" letter-spacing="2">${letters}</text>
+  </svg>`;
+
+  const KAI_MONOGRAM = makeMonogram('КАІ', '#173A80');
+  const NAU_MONOGRAM = makeMonogram('НАУ', '#1B365D');
+
+  const host = typeof location !== 'undefined' ? location.hostname : '';
+  const BRAND = /(^|\.)kai\.edu\.ua$/i.test(host)
+    ? {
+        id: 'kai',
+        name: 'Київський авіаційний інститут',
+        shortName: 'КАІ',
+        subtitle: 'Кабінет здобувача',
+        crest: KAI_MONOGRAM
+      }
+    : (/(^|\.)nau\.edu\.ua$/i.test(host)
+        ? {
+            id: 'nau',
+            name: 'Національний авіаційний університет',
+            shortName: 'НАУ',
+            subtitle: 'Кабінет здобувача',
+            crest: NAU_MONOGRAM
+          }
+        : {
+            id: 'ztu',
+            name: 'Житомирська політехніка',
+            shortName: 'ЖП',
+            subtitle: 'Кабінет здобувача',
+            crest: ZTU_CREST
+          });
+
   const ROUTE_ICONS = {
     '/student/schedule': wrap('<rect x="3" y="4" width="18" height="17"/><path d="M8 2v4M16 2v4M3 9h18M8 14h3M13 14h3M8 18h3"/>'),
     '/student/session': wrap('<path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/>'),
@@ -42,11 +77,16 @@
     eye: wrap('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 14),
     eyeOff: wrap('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', 14),
     arrowLeft: wrap('<path d="M19 12H5M11 6l-6 6 6 6"/>', 16),
+    palette: wrap('<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="14.5" r="1.4" fill="currentColor"/>', 17),
+    sparkles: wrap('<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>', 16),
+    calculator: wrap('<rect x="4" y="2" width="16" height="20"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M16 15v4M8 19h2M12 19h2"/>', 16),
     fallback: wrap('<rect x="4" y="4" width="16" height="16"/><path d="M9 12h6"/>', 18)
   };
 
   window.__ZTU_ICONS__ = {
-    crest: ZTU_CREST,
+    crest: BRAND.crest,
+    brand: BRAND,
+    crests: { ztu: ZTU_CREST, kai: KAI_MONOGRAM, nau: NAU_MONOGRAM },
     ui: UI_ICONS,
     forRoute(href) {
       if (!href) return UI_ICONS.fallback;

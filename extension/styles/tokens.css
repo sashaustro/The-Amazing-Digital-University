@@ -58,8 +58,10 @@ html[data-ztu-enabled="true"] {
   /* Official Brand Colors */
   --ztu-blue: #224A98;
   --ztu-blue-deep: #173A80;
+  --ztu-blue-hover: #122E68;
   --ztu-blue-soft: #EBF1FC;
   --ztu-blue-ring: rgba(34, 74, 152, 0.22);
+  --ztu-on-accent: #FFFFFF;
 
   --ztu-orange: #EE781C;
   --ztu-orange-border: #C85A08;
@@ -119,6 +121,10 @@ html[data-ztu-enabled="true"] {
   /* Elevation (strictly for floating layers: modals, dropdowns, command palette) */
   --ztu-shadow-float: 0 16px 40px -12px rgba(20, 29, 46, 0.22), 0 4px 12px -4px rgba(20, 29, 46, 0.1);
   --ztu-shadow-popover: 0 8px 24px -6px rgba(20, 29, 46, 0.16);
+  --ztu-glass-blur: 0px;
+  --ztu-card-glow: none;
+  --ztu-surface-solid: #FFFFFF;
+  --ztu-sidebar-bg-solid: #162E63;
 
   /* Motion */
   --ztu-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -212,9 +218,12 @@ html[data-ztu-enabled="true"] ::selection {
 html[data-ztu-enabled="true"] {
   height: auto !important;
   min-height: 100%;
+  font-size: var(--ztu-font-scale, 100%);
 }
 
 html[data-ztu-enabled="true"] body {
+  position: relative;
+  isolation: isolate;
   height: auto !important;
   min-height: 100dvh;
   overflow-x: clip;
@@ -223,8 +232,167 @@ html[data-ztu-enabled="true"] body {
   line-height: 1.55;
   color: var(--ztu-ink) !important;
   background-color: var(--ztu-canvas) !important;
+  background-image: var(--ztu-bg-gradient, none) !important;
+  background-attachment: fixed !important;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Dedicated fixed background layer so blur/saturate/scale/position never affect UI text */
+html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body::before,
+html[data-ztu-enabled="true"]:not([data-ztu-bg-pattern="none"]) body::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  z-index: -2;
+  pointer-events: none;
+  background-position: var(--ztu-bg-pos, center center);
+  background-repeat: no-repeat;
+  background-size: cover;
+  filter: blur(var(--ztu-bg-blur, 0px)) saturate(var(--ztu-bg-saturate, 100%));
+  transform: scale(var(--ztu-bg-scale, 1));
+  transform-origin: center center;
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body::before {
+  background-image: var(--ztu-bg-image);
+}
+
+/* Built-in procedural backgrounds (when no custom wallpaper image is set) */
+html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="gradient"] body::before {
+  background-image: linear-gradient(var(--ztu-bg-angle, 145deg), var(--ztu-bg-c1-soft) 0%, var(--ztu-canvas) 52%, var(--ztu-bg-c2-soft) 100%);
+  background-size: 100% 100%;
+  opacity: var(--ztu-bg-pattern-opacity, 0.85);
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="cyber-grid"] body::before {
+  background-image:
+    linear-gradient(to right, var(--ztu-bg-c1-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ztu-bg-c1-line) 1px, transparent 1px),
+    radial-gradient(circle at 50% 18%, var(--ztu-bg-c2-soft), transparent 62%);
+  background-size: 44px 44px, 44px 44px, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat;
+  opacity: var(--ztu-bg-pattern-opacity, 0.75);
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="anime-sky"] body::before {
+  background-image:
+    radial-gradient(circle at 20% 18%, var(--ztu-bg-c1-soft), transparent 48%),
+    radial-gradient(circle at 82% 80%, var(--ztu-bg-c2-soft), transparent 54%),
+    linear-gradient(var(--ztu-bg-angle, 160deg), var(--ztu-sidebar-bg-solid, var(--ztu-canvas)) 0%, var(--ztu-canvas) 55%, var(--ztu-bg-c1-soft) 100%);
+  background-size: 100% 100%;
+  opacity: var(--ztu-bg-pattern-opacity, 0.9);
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="dots"] body::before {
+  background-image:
+    radial-gradient(var(--ztu-bg-c1-line) 1.6px, transparent 1.6px),
+    radial-gradient(circle at 80% 20%, var(--ztu-bg-c2-soft), transparent 55%);
+  background-size: 20px 20px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  opacity: var(--ztu-bg-pattern-opacity, 0.8);
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="waves"] body::before {
+  background-image:
+    radial-gradient(120% 60% at 15% 0%, var(--ztu-bg-c1-soft) 0%, transparent 62%),
+    radial-gradient(110% 55% at 88% 100%, var(--ztu-bg-c2-soft) 0%, transparent 60%),
+    repeating-linear-gradient(var(--ztu-bg-angle, -25deg), transparent 0 36px, var(--ztu-bg-c1-line) 36px 38px);
+  background-size: 100% 100%;
+  opacity: var(--ztu-bg-pattern-opacity, 0.8);
+}
+
+/* Dimming & cinematic vignette overlay above wallpaper/pattern, behind UI */
+html[data-ztu-enabled="true"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, var(--ztu-bg-vignette, 0)) 100%);
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body::after {
+  background:
+    radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, var(--ztu-bg-vignette, 0)) 100%),
+    linear-gradient(var(--ztu-bg-dim-color, rgba(14, 20, 32, 0.65)), var(--ztu-bg-dim-color, rgba(14, 20, 32, 0.65)));
+}
+
+/* Let body gradient & custom wallpaper shine through layout wrappers */
+html[data-ztu-enabled="true"] :is(main.flex-shrink-0, .site-index, .site-index .site-content) {
+  background-color: transparent !important;
+}
+
+/* Optional glassmorphism for anime & custom themes */
+html[data-ztu-enabled="true"][data-ztu-glass="true"] :is(
+  .ztu-topbar,
+  .inp-student .alert,
+  .inp-student .inp-ack-banner,
+  .inp-student .inp-header-grid,
+  .inp-student .inp-schedule,
+  .inp-student .inp-table-wrap,
+  .ztu-plan-tools,
+  .ztu-gpa-bar,
+  .point-item,
+  .sfee-summary,
+  .er-section
+) {
+  backdrop-filter: blur(var(--ztu-glass-blur)) saturate(1.15);
+  -webkit-backdrop-filter: blur(var(--ztu-glass-blur)) saturate(1.15);
+}
+
+/* Optional accent glow for anime & neon themes (scaled smoothly by neonIntensity slider) */
+html[data-ztu-enabled="true"] :is(
+  #schedule .nav-container,
+  #schedule .schedule-wrapper,
+  #schedule .pair-card,
+  .inp-student .inp-ack-banner,
+  .inp-student .inp-table-wrap,
+  .ztu-gpa-bar,
+  .ztu-plan-tools,
+  .point-item,
+  .sfee-summary
+) {
+  border-width: var(--ztu-border-w, 1px) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-motion="fast"] * {
+  transition-duration: 75ms !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-motion="off"] * {
+  transition-duration: 0.01ms !important;
+}
+
+html[data-ztu-enabled="true"]:is([data-ztu-glow="subtle"], [data-ztu-glow="vibrant"]) :is(
+  .inp-student .inp-ack-banner,
+  .inp-student .inp-table-wrap,
+  #schedule .nav-container,
+  #schedule .schedule-wrapper,
+  .ztu-gpa-bar,
+  .ztu-plan-tools,
+  .point-item,
+  .sfee-summary
+) {
+  box-shadow: var(--ztu-card-glow) !important;
+}
+
+html[data-ztu-enabled="true"]:is([data-ztu-glow="subtle"], [data-ztu-glow="vibrant"]) :is(
+  .menu-aside .menu-link.active,
+  .ztu-studio-trigger:hover,
+  #schedule .grid-header-row .grid-cell.bg-strong-blue,
+  #schedule .grid-header-row .grid-cell.current-day,
+  #schedule .table-list-btn.active
+) {
+  box-shadow: var(--ztu-neon-active-glow, none) !important;
+}
+
+html[data-ztu-enabled="true"]:is([data-ztu-glow="subtle"], [data-ztu-glow="vibrant"]) :is(
+  .ztu-page-title,
+  .inp-view__title,
+  .ztu-gpa-stat__val--accent
+) {
+  text-shadow: var(--ztu-neon-text-glow, none);
 }
 
 /* Consistent accessible focus indicator across all controls */
@@ -236,6 +404,60 @@ html[data-ztu-enabled="true"] :is(a, button, input, select, textarea, [tabindex]
 html[data-ztu-enabled="true"] .menu-aside :is(a, button):focus-visible {
   outline: 2px solid var(--ztu-orange) !important;
   outline-offset: 2px !important;
+}
+
+/* Signature Cyberpunk 2077 Night City HUD Styling (no clip-path so borders/focus rings stay intact) */
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] body {
+  background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100% !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] .ztu-topbar {
+  border-bottom: 2px solid #FCEE0A !important;
+  box-shadow: 0 2px 18px -6px rgba(252, 238, 10, 0.45) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] .menu-aside {
+  border-right: 2px solid rgba(0, 240, 255, 0.42) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] .menu-aside .menu-link.active {
+  background: linear-gradient(90deg, rgba(252, 238, 10, 0.22), rgba(0, 240, 255, 0.08)) !important;
+  color: #FCEE0A !important;
+  border-left: 3px solid #FCEE0A !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] :is(.ztu-page-title, .inp-view__title, #schedule h1, #schedule h2) {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-shadow: -1.5px 0 rgba(0, 240, 255, 0.75), 1.5px 0 rgba(255, 42, 85, 0.75) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] :is(
+  #schedule .pair-card,
+  .ztu-gpa-stat,
+  .point-item,
+  .sfee-summary
+) {
+  border-color: rgba(0, 240, 255, 0.32) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] :is(
+  #schedule .pair-card:hover,
+  .point-item:hover
+) {
+  border-color: #FCEE0A !important;
+  box-shadow: 0 0 16px -4px rgba(252, 238, 10, 0.45) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] :is(
+  .site-content .btn-primary,
+  .ztu-studio-trigger:hover,
+  #schedule .table-list-btn.active
+) {
+  background-color: #FCEE0A !important;
+  border-color: #FCEE0A !important;
+  color: #09090E !important;
+  font-weight: 800 !important;
 }
 
 /* Respect prefers-reduced-motion globally */

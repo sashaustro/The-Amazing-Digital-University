@@ -1,8 +1,40 @@
 (() => {
   const api = typeof browser !== 'undefined' && browser.storage ? browser : (typeof chrome !== 'undefined' && chrome.storage ? chrome : null);
+  const T = window.__ZTU_THEMES__;
+
   const toggleEnabled = document.getElementById('toggle-enabled');
-  const themeBtns = [...document.querySelectorAll('[data-theme]')];
   const densityBtns = [...document.querySelectorAll('[data-density]')];
+  const catTabs = [...document.querySelectorAll('.pop-cat-tab')];
+  const presetGrid = document.getElementById('pop-preset-grid');
+  const openStudioBtn = document.getElementById('btn-open-studio');
+
+  let activeCat = 'anime';
+  let activeOrigin = 'https://cabinet.ztu.edu.ua';
+  let currentState = { enabled: true, theme: 'light', density: 'comfortable', customTheme: null };
+
+  const BRAND_BY_HOST = {
+    'cabinet.ztu.edu.ua': 'Житомирська політехніка',
+    'newcabinet.ztu.edu.ua': 'Житомирська політехніка',
+    'cabinet.kai.edu.ua': 'Київський авіаційний інститут',
+    'cabinet.nau.edu.ua': 'Національний авіаційний університет'
+  };
+
+  const applyOriginBranding = (origin) => {
+    if (!origin) return;
+    let host = '';
+    try {
+      host = new URL(origin).hostname.toLowerCase();
+    } catch {
+      return;
+    }
+    if (!BRAND_BY_HOST[host]) return;
+    activeOrigin = `https://${host}`;
+    const h1 = document.querySelector('.pop-header h1');
+    if (h1) h1.textContent = BRAND_BY_HOST[host];
+    document.querySelectorAll('.pop-link[href]').forEach((a) => {
+      a.href = a.href.replace(/^https:\/\/[^/]+/i, activeOrigin);
+    });
+  };
 
   const storageGet = (keys, cb) => {
     if (!api?.storage?.local) return cb({});
@@ -20,33 +52,153 @@
     }
   };
 
-  const syncUI = (state) => {
-    toggleEnabled.checked = state.enabled !== false;
-    const theme = state.theme || 'light';
-    const density = state.density || 'comfortable';
-    themeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === theme)));
-    densityBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.density === density)));
+  const storageSet = (obj) => new Promise((resolve) => {
+    if (!api?.storage?.local) return resolve();
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    try {
+      const p = api.storage.local.set(obj, finish);
+      if (p && typeof p.then === 'function') p.then(finish).catch(finish);
+    } catch {
+      finish();
+    }
+  });
+
+  const renderPresets = () => {
+    if (!presetGrid || !T?.PRESETS) return;
+    const activeTheme = currentState.customTheme?.enabled ? 'custom' : (currentState.theme || 'light');
+    const list = T.PRESETS.filter((p) => p.category === activeCat);
+    presetGrid.innerHTML = '';
+    list.forEach((preset) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pop-preset-btn';
+      btn.setAttribute('aria-pressed', String(activeTheme === preset.id));
+      btn.innerHTML = `
+        <span class="pop-preset-dots">
+          <span class="pop-preset-dot" style="background:${preset.colors.canvas}"></span>
+          <span class="pop-preset-dot" style="background:${preset.colors.sidebarBg}"></span>
+          <span class="pop-preset-dot" style="background:${preset.colors.accent}"></span>
+          <span class="pop-preset-dot" style="background:${preset.colors.secondary}"></span>
+        </span>
+        <span class="pop-preset-name">${preset.name}</span>
+      `;
+      btn.addEventListener('click', () => {
+        save({ theme: preset.id, customTheme: null });
+      });
+      presetGrid.appendChild(btn);
+    });
   };
 
-  const defaults = { enabled: true, theme: 'light', density: 'comfortable' };
+  const applyPopupTheme = (state) => {
+    if (!T?.buildActiveConfig || !T?.deriveCssVars) return;
+    const cfg = T.buildActiveConfig(state);
+    const vars = T.deriveCssVars(cfg);
+    const root = document.documentElement.style;
+    root.setProperty('--p-bg', vars['--ztu-canvas']);
+    root.setProperty('--p-surface', vars['--ztu-surface-solid']);
+    root.setProperty('--p-ink', vars['--ztu-ink']);
+    root.setProperty('--p-muted', vars['--ztu-ink-secondary']);
+    root.setProperty('--p-blue', vars['--ztu-blue']);
+    root.setProperty('--p-blue-deep', vars['--ztu-blue-deep']);
+    root.setProperty('--p-on-accent', vars['--ztu-on-accent']);
+    root.setProperty('--p-orange', vars['--ztu-orange']);
+    root.setProperty('--p-border', vars['--ztu-border']);
+    root.setProperty('--p-border-ctrl', vars['--ztu-border-control']);
+    root.setProperty('--p-sidebar', vars['--ztu-sidebar-bg-solid']);
+    root.setProperty('--p-sidebar-ink', vars['--ztu-sidebar-ink']);
+
+    const badge = document.getElementById('pop-active-badge');
+    if (badge) {
+      badge.textContent = cfg.isCustom
+        ? 'Власна тема'
+        : (T.PRESET_MAP?.[cfg.presetId]?.name || cfg.presetId);
+    }
+  };
+
+  const syncUI = (state) => {
+    currentState = state;
+    toggleEnabled.checked = state.enabled !== false;
+    const density = state.density || 'comfortable';
+    densityBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.density === density)));
+    catTabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.cat === activeCat)));
+    applyPopupTheme(state);
+    renderPresets();
+  };
+
+  const defaults = { enabled: true, theme: 'light', density: 'comfortable', customTheme: null };
+  let writeChain = Promise.resolve();
 
   const load = () => {
-    storageGet(['enabled', 'theme', 'density'], (res) => {
-      syncUI({ ...defaults, ...(res || {}) });
+    storageGet(['enabled', 'theme', 'density', 'customTheme', 'lastCabinetOrigin'], (res) => {
+      if (res?.lastCabinetOrigin) applyOriginBranding(res.lastCabinetOrigin);
+      const merged = { ...defaults, ...(res || {}) };
+      if (T?.PRESET_MAP?.[merged.theme]?.category) {
+        activeCat = T.PRESET_MAP[merged.theme].category;
+      }
+      syncUI(merged);
     });
   };
 
   const save = (patch) => {
-    storageGet(['enabled', 'theme', 'density'], (res) => {
-      const next = { ...defaults, ...(res || {}), ...patch };
-      if (api?.storage?.local) api.storage.local.set(next);
-      syncUI(next);
-    });
+    currentState = { ...currentState, ...patch };
+    syncUI(currentState);
+    writeChain = writeChain.then(() => new Promise((resolve) => {
+      storageGet(['enabled', 'theme', 'density', 'customTheme'], (res) => {
+        const next = { ...defaults, ...(res || {}), ...patch };
+        storageSet(next).then(resolve);
+      });
+    }));
   };
 
   toggleEnabled.addEventListener('change', () => save({ enabled: toggleEnabled.checked }));
-  themeBtns.forEach((b) => b.addEventListener('click', () => save({ theme: b.dataset.theme })));
   densityBtns.forEach((b) => b.addEventListener('click', () => save({ density: b.dataset.density })));
+  catTabs.forEach((t) => t.addEventListener('click', () => {
+    activeCat = t.dataset.cat;
+    syncUI(currentState);
+  }));
+
+  if (openStudioBtn) {
+    openStudioBtn.addEventListener('click', () => {
+      if (!api?.tabs?.query) return;
+      let handled = false;
+      const onTabs = (tabs) => {
+        if (handled) return;
+        handled = true;
+        const tab = tabs?.[0];
+        const isCabinet = tab?.url && /^https:\/\/((new)?cabinet\.ztu\.edu\.ua|cabinet\.(kai|nau)\.edu\.ua)\//i.test(tab.url);
+        if (isCabinet && api.tabs.sendMessage) {
+          let msgDone = false;
+          const finishMsg = (err) => {
+            if (msgDone) return;
+            msgDone = true;
+            if (err || api.runtime?.lastError) {
+              openStudioBtn.textContent = 'Оновіть вкладку кабінету (F5) і спробуйте ще раз';
+              return;
+            }
+            window.close();
+          };
+          try {
+            const p = api.tabs.sendMessage(tab.id, { type: 'ztu:open-studio' }, () => finishMsg(null));
+            if (p && typeof p.then === 'function') p.then(() => finishMsg(null)).catch((e) => finishMsg(e));
+          } catch (e) {
+            finishMsg(e);
+          }
+        } else if (api.tabs.create) {
+          api.tabs.create({ url: `${activeOrigin}/student/individual-plan` });
+          window.close();
+        }
+      };
+      try {
+        const p = api.tabs.query({ active: true, currentWindow: true }, onTabs);
+        if (p && typeof p.then === 'function') p.then(onTabs).catch(() => {});
+      } catch {}
+    });
+  }
 
   // GitHub release update check
   const updateBox = document.getElementById('pop-update');
@@ -98,4 +250,20 @@
 
   load();
   requestUpdateCheck(false);
+
+  // Adapt popup header and quick links to the active cabinet host (ZTU / KAI / NAU)
+  if (api?.tabs?.query) {
+    const adaptForTab = (tabs) => {
+      const url = tabs?.[0]?.url || '';
+      const m = url.match(/^(https:\/\/((new)?cabinet\.ztu\.edu\.ua|cabinet\.(kai|nau)\.edu\.ua))\//i);
+      if (!m) return;
+      const origin = m[1].toLowerCase();
+      applyOriginBranding(origin);
+      storageSet({ lastCabinetOrigin: origin });
+    };
+    try {
+      const p = api.tabs.query({ active: true, currentWindow: true }, adaptForTab);
+      if (p && typeof p.then === 'function') p.then(adaptForTab).catch(() => {});
+    } catch {}
+  }
 })();

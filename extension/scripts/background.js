@@ -2,8 +2,8 @@
   const api = typeof browser !== 'undefined' ? browser : chrome;
   if (!api?.runtime) return;
 
-  const RELEASE_API = 'https://api.github.com/repos/mallardask-ops/The-Amazing-Digital-University/releases/latest';
-  const FALLBACK_URL = 'https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest';
+  const RELEASE_API = 'https://api.github.com/repos/sashaustro/The-Amazing-Digital-University/releases/latest';
+  const FALLBACK_URL = 'https://github.com/sashaustro/The-Amazing-Digital-University/releases/latest';
   const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
   const storageGet = (keys) => new Promise((resolve) => {

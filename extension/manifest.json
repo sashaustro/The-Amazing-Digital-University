@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Кабінет Політехніки",
-  "short_name": "ZTU Кабінет",
+  "name": "Кабінет Політехніки (Studio Fork)",
+  "short_name": "ZTU Studio",
   "version": "1.1.2",
-  "description": "Єдиний інтерфейс для кабінету здобувача Житомирської політехніки (cabinet.ztu.edu.ua) за офіційним брендбуком.",
+  "description": "Неофіційна експериментальна модифікація (@sashaustro) поверх оригінального розширення «Кабінет Політехніки» (@mallar2d): Студія тем (40 пресетів, FX, шпалери), інструменти студента та підтримка КАІ/НАУ.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -26,7 +26,9 @@
   },
   "host_permissions": [
     "https://cabinet.ztu.edu.ua/*",
-    "https://newcabinet.ztu.edu.ua/*"
+    "https://newcabinet.ztu.edu.ua/*",
+    "https://cabinet.kai.edu.ua/*",
+    "https://cabinet.nau.edu.ua/*"
   ],
   "web_accessible_resources": [
     {
@@ -35,7 +37,9 @@
       ],
       "matches": [
         "https://cabinet.ztu.edu.ua/*",
-        "https://newcabinet.ztu.edu.ua/*"
+        "https://newcabinet.ztu.edu.ua/*",
+        "https://cabinet.kai.edu.ua/*",
+        "https://cabinet.nau.edu.ua/*"
       ]
     }
   ],
@@ -43,10 +47,13 @@
     {
       "matches": [
         "https://cabinet.ztu.edu.ua/*",
-        "https://newcabinet.ztu.edu.ua/*"
+        "https://newcabinet.ztu.edu.ua/*",
+        "https://cabinet.kai.edu.ua/*",
+        "https://cabinet.nau.edu.ua/*"
       ],
       "js": [
         "scripts/fonts.js",
+        "scripts/themes.js",
         "scripts/theme-boot.js",
         "scripts/icons.js",
         "scripts/enhance.js"
@@ -54,24 +61,28 @@
       "css": [
         "styles/tokens.css",
         "styles/shell.css",
-        "styles/pages.css"
+        "styles/pages.css",
+        "styles/studio.css"
       ],
       "run_at": "document_start"
     },
     {
       "matches": [
         "https://cabinet.ztu.edu.ua/*",
-        "https://newcabinet.ztu.edu.ua/*"
+        "https://newcabinet.ztu.edu.ua/*",
+        "https://cabinet.kai.edu.ua/*",
+        "https://cabinet.nau.edu.ua/*"
       ],
       "js": [
-        "scripts/nav.js"
+        "scripts/nav.js",
+        "scripts/studio.js"
       ],
       "run_at": "document_end"
     }
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "ztu-cabinet-ui@unslop.local",
+      "id": "ztu-cabinet-studio@sashaustro.dev",
       "strict_min_version": "109.0"
     }
   }
