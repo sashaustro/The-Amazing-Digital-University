@@ -21,25 +21,30 @@
 <table>
   <tr>
     <td width="50%">
-      <strong>Кібер Токіо + Студія тем (40 пресетів і FX)</strong><br>
-      <img src="./docs/screenshots/theme-cyber-tokyo-studio.png" alt="Кібер Токіо та Студія тем">
+      <strong>Кібер Токіо (Кібер-дощ FX + рядковий час)</strong><br>
+      <img src="./docs/screenshots/theme-cyber-tokyo.png" alt="Кібер Токіо у реальному кабінеті">
     </td>
     <td width="50%">
-      <strong>Cyberpunk 2077 (Night City HUD + GPA)</strong><br>
-      <img src="./docs/screenshots/theme-cyberpunk-2077.png" alt="Cyberpunk 2077 Night City HUD">
+      <strong>Synthwave 84 (неон + кастомні бейджі)</strong><br>
+      <img src="./docs/screenshots/theme-synthwave.png" alt="Synthwave 84 у реальному кабінеті">
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <strong>Сакура Світла (пелюстки + розклад)</strong><br>
-      <img src="./docs/screenshots/theme-sakura.png" alt="Сакура Світла">
+      <strong>Crimson Netrunner (Нейромережа FX)</strong><br>
+      <img src="./docs/screenshots/theme-netrunner-red.png" alt="Crimson Netrunner у реальному кабінеті">
     </td>
     <td width="50%">
-      <strong>Політехніка Світла (офіційна база ЖП)</strong><br>
-      <img src="./docs/screenshots/theme-light.png" alt="Політехніка Світла">
+      <strong>Cyberpunk 2077 (Night City HUD)</strong><br>
+      <img src="./docs/screenshots/theme-cyberpunk-2077.png" alt="Cyberpunk 2077 у реальному кабінеті">
     </td>
   </tr>
 </table>
+
+<p align="center">
+  <strong>Студія тем (40 пресетів, кольори, FX, шпалери та налаштування панелі)</strong><br>
+  <img src="./docs/screenshots/theme-cyber-tokyo-studio.png" width="85%" alt="Студія тем і кольорів">
+</p>
 
 ## Що додає ця модифікація поверх оригінального коду
 
